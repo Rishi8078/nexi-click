@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- The README banner. Render it to brand/banner.png at 2x:
+     google-chrome --headless=new --hide-scrollbars --window-size=1280,400 --force-device-scale-factor=2 \
+       --screenshot=brand/banner.png brand/source/banner.html -->
+<meta charset="utf-8">
+<title>Nexi Click banner</title>
+<style>
+  @font-face { font-family: Barlow; font-weight: 400; src: url(../../web/fonts/barlow-400.woff2) format('woff2'); }
+  html, body { margin: 0; }
+  body {
+    width: 1280px; height: 400px; overflow: hidden;
+    background: #10132b;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 34px;
+    /* Optical centre: the block sits a little above the geometric middle. */
+    padding-bottom: 12px; box-sizing: border-box;
+  }
+  img { height: 132px; display: block; }
+  p {
+    margin: 0;
+    font: 400 30px/1 Barlow, sans-serif; letter-spacing: 0.01em;
+    color: #edf0ff; opacity: 0.72;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+<img src="../logo/svg/nexi-click-horizontal-on-dark.svg" alt="Nexi Click">
+<p>Your phone is the remote for your computer.</p>

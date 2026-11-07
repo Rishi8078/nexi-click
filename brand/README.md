@@ -18,6 +18,7 @@ Open `guidelines.html` (or `guidelines.png`) for the one-page usage guide, and `
 | `app-icons/preview.png` | Every icon at its real pixel size, on light and dark. |
 | `presentation/` | The board, its spec and the slide PNGs. |
 | `source/` | `build_owl.py` regenerates every file above from code. |
+| `banner.png` | The README banner, rendered from `source/banner.html` (the command is in the file). |
 
 ## Which file where
 

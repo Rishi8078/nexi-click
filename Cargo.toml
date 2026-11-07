@@ -2,7 +2,7 @@
 name = "nexi-click"
 version = "2.0.0"
 edition = "2021"
-description = "Control your Windows PC from your phone over Wi-Fi: mouse, keyboard, media and volume. LAN-only, single tiny executable."
+description = "Control your Windows, macOS or Linux computer from your phone over Wi-Fi: mouse, keyboard, media and volume. LAN-only, single tiny executable."
 license = "Apache-2.0"
 build = "build.rs"
 
