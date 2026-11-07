@@ -31,3 +31,15 @@ jobs:
         run: cargo check --release
         env:
           RUSTFLAGS: --cfg win_check
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexi-click-macos-arm64
+          path: target/release/nexi-click
