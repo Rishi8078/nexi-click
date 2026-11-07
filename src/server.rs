@@ -2,10 +2,9 @@
 //! One thread per connection: a handful of phones never needs an async runtime.
 
 use crate::{
-    app::{lock, App, Out},
+    app::{lock, screens_value, volume_value, App, Out},
     host_page,
     pairing::AuthResult,
-    platform,
     protocol::{parse_binary, parse_json, parse_value, Msg},
 };
 use serde_json::{json, Value};
@@ -492,8 +491,7 @@ fn handle_http(
             msgs.iter().for_each(|m| app.route(m));
             let mut out = json!({ "ok": true });
             if msgs.iter().any(Msg::touches_volume) {
-                let v = platform::volume();
-                out["volume"] = json!({ "available": v.available, "level": v.level, "muted": v.muted });
+                out["volume"] = volume_value();
             }
             json_resp(s, "200 OK", &out)
         }
@@ -627,9 +625,8 @@ impl<S: Read + Write> Session<'_, S> {
         if let Some(t) = token {
             v["sessionToken"] = Value::from(t);
         }
-        if let Some(s) = platform::screens() {
-            let (x, y, w, h) = s.main;
-            v["screens"] = json!({ "desktop": [s.desktop.0, s.desktop.1], "main": [x, y, w, h] });
+        if let Some(s) = screens_value() {
+            v["screens"] = s;
         }
         self.text(&v)
     }

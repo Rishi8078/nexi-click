@@ -1,4 +1,5 @@
-//! Embeds the phone web UI (`web/`) into the binary and, on Windows, the app icon.
+//! Embeds the phone web UI (`web/`) into the binary, the app icon on Windows and the
+//! Info.plist on macOS.
 
 use std::{env, fs, path::Path};
 
@@ -53,5 +54,15 @@ fn main() {
         if let Err(e) = res.compile() {
             println!("cargo:warning=icon resource not embedded: {e}");
         }
+    }
+
+    // A command-line program has no app bundle, so its Info.plist goes into the binary itself.
+    // Without the Bluetooth usage text there, macOS stops the program when it uses Bluetooth.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        let plist = Path::new(&manifest).join("assets/Info.plist");
+        println!(
+            "cargo:rustc-link-arg-bins=-Wl,-sectcreate,__TEXT,__info_plist,{}",
+            plist.display()
+        );
     }
 }

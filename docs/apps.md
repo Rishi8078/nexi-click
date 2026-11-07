@@ -3,17 +3,18 @@
 How a native app (iPhone, Apple Watch, Android) talks to the Nexi Click server on the computer. The phone web page
 (`web/controller.js`) and the Android app (`android/`) already work this way; use them as working examples.
 
-There are two ways in, on the same port (6776 by default), over HTTP or HTTPS:
+There are three ways in. The first two share one port (6776 by default), over HTTP or HTTPS:
 
-| | WebSocket `/ws` | HTTP `/api/pair`, `/api/input` |
-|---|---|---|
-| For | iPhone, Android, the web page | Apple Watch, Shortcuts, scripts |
-| Pointer moves | Yes, at the phone's frame rate | Occasional ones only |
-| Connection | One, kept open | One request per action |
+| | WebSocket `/ws` | HTTP `/api/pair`, `/api/input` | Bluetooth LE |
+|---|---|---|---|
+| For | iPhone, Android, the web page | Apple Watch buttons, Shortcuts, scripts | Apple Watch pointing |
+| Pointer moves | Yes, at the phone's frame rate | Occasional ones only | Yes, 100 a second and more |
+| Connection | One, kept open | One request per action | One, while the app is open |
 
 watchOS doesn't let ordinary apps open a WebSocket or a raw socket, only plain HTTP requests
-([TN3135](https://developer.apple.com/documentation/technotes/tn3135-low-level-networking-on-watchos)). That's why the
-HTTP way exists.
+([TN3135](https://developer.apple.com/documentation/technotes/tn3135-low-level-networking-on-watchos)). HTTP is too
+slow for pointing, so for that the watch talks to the computer over Bluetooth, the way
+[WatchPointer](https://github.com/umarz317/WatchPointer) does. Pairing always happens over HTTP(S).
 
 ## 1. Find the computer
 
@@ -107,6 +108,52 @@ again after each volume message you send. A wrong code gets `{"type":"auth_error
 The server pings every 15 seconds. It closes the connection with code 4001 if you don't authenticate in time, 4003
 after too many wrong codes, and 4008 after 30 minutes without input. When it closes, reconnect with the token.
 
+## 4c. Bluetooth (Apple Watch pointing)
+
+The computer runs a Bluetooth LE GATT service. It advertises the service ID and the computer's Bluetooth name; when
+the name doesn't fit next to the 128-bit ID, the watch learns it on the first connection.
+
+| Characteristic | UUID | Properties | Holds |
+|---|---|---|---|
+| Service | `88c20001-313a-4a28-a75b-456a09ede48e` | | |
+| Challenge | `88c20002-313a-4a28-a75b-456a09ede48e` | read | 16 random bytes, new on every read |
+| Input | `88c20003-313a-4a28-a75b-456a09ede48e` | write, write without response | One [binary frame](#binary-frames) or one JSON [message](#messages) per write |
+| State | `88c20004-313a-4a28-a75b-456a09ede48e` | read, notify | `{"screens":{…},"volume":{…}}`, the same shapes as `auth_ok` and `volume_state` |
+
+Sign in on every connection, with a token from [pairing](#3-pair-then-keep-the-session-token):
+
+1. Connect and subscribe to State. Always subscribe: on macOS the subscription ending is how the computer notices the
+   watch has gone.
+2. Read Challenge.
+3. Write to Input, with response:
+   `{"type":"auth","proof":"<hex of HMAC-SHA256, key = the token's text as UTF-8, message = the challenge>"}`.
+   The token itself never goes over the air. In Swift:
+   `HMAC<SHA256>.authenticationCode(for: challenge, using: SymmetricKey(data: Data(token.utf8)))`.
+4. Read State. It answers once you're signed in and fails with "insufficient authorization" if not. Check this way
+   rather than relying on step 3's response, which some Bluetooth stacks don't wait for.
+
+Each challenge answers one sign-in, so a recorded answer can't be replayed. Until a watch signs in, every write and
+every State read is refused. When its link closes, any button it held is released and it has to sign in again.
+
+Then send input:
+
+- **Pointing**: binary frames written without response. For laser pointing, work out where the watch points across
+  `screens` and send `0x02` (x, y) frames; `airLaserSpot` in `web/controller.js` does this for the phone. For
+  trackpad-style pointing, send `0x01` (dx, dy). Send at the rate you sample motion (60–100 Hz); the computer smooths
+  out Bluetooth's bursts.
+- **Buttons, keys, the Digital Crown**: JSON messages written with response, the same as over the WebSocket.
+
+Writes must fit in one packet. watchOS negotiates about 180 bytes, enough for every message here.
+
+After a volume message, the computer notifies the new State.
+
+### What the computer needs
+
+- **macOS** asks once for Bluetooth access.
+- **Windows** needs a Bluetooth adapter that can act as a peripheral; most built-in ones from recent years can.
+- **Linux** uses BlueZ. `NEXI_CLICK_BT_ADAPTER=hci1` picks an adapter.
+- `NEXI_CLICK_BLUETOOTH=0` turns the Bluetooth service off on every OS.
+
 ## Messages
 
 JSON objects with a `type`. The same ones work over the WebSocket and `/api/input`.
@@ -131,7 +178,7 @@ queue, so a click never lands before the moves sent ahead of it.
 
 ## Binary frames
 
-On the WebSocket, pointer input can also be sent as compact binary frames. Each is 1 tag byte followed by
+On the WebSocket and over Bluetooth, pointer input can also be sent as compact binary frames. Each is 1 tag byte followed by
 little-endian `f32`s; button events carry a button byte (0 left, 1 middle, 2 right) first.
 
 | Tag | Layout | Same as |
@@ -143,20 +190,9 @@ little-endian `f32`s; button events carry a button byte (0 left, 1 middle, 2 rig
 | `0x05` | `deltaY` | `scroll` |
 | `0x06` | button, `x`, `y` | `click` |
 
-## Apple Watch: what fits
+## Apple Watch: what fits where
 
-Over HTTP, each request takes tens of milliseconds, often more when the watch routes it through the iPhone. That's
-fine for remote-control buttons:
-
-- **Digital Crown**: `volume_adjust` in small steps, or `scroll`.
-- **Buttons**: `shortcut` `play_pause`, `seek_back`, `seek_forward`; `key` `Enter`, `Escape` and the arrows as a D-pad.
-- **Tap a pad**: `click`.
-
-Pointing at the screen with the watch (the air mouse) needs about 60–100 updates a second, which HTTP can't deliver
-smoothly. Two ways to add it later:
-
-- **Bluetooth, straight to the computer**, the way [WatchPointer](https://github.com/umarz317/WatchPointer) does it:
-  the watch sends motion to a small Bluetooth service on the computer. The computer side isn't built yet; it's
-  different code on Windows, macOS and Linux.
-- **Through the iPhone app**: the watch sends motion to the iPhone over WatchConnectivity, and the iPhone forwards it
-  over its WebSocket. This needs nothing new on the computer but adds delay.
+- **Over HTTP** (works anywhere on the same Wi-Fi, no Bluetooth needed): the Digital Crown as `volume_adjust` or
+  `scroll`; `shortcut` `play_pause`, `seek_back`, `seek_forward`; `key` `Enter`, `Escape` and the arrows as a D-pad;
+  `click`.
+- **Over Bluetooth** (within about 10 m of the computer): all of that, plus pointing at the screen.

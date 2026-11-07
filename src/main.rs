@@ -2,6 +2,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
+mod ble;
 mod host_page;
 mod lan;
 mod pairing;
@@ -125,6 +126,7 @@ fn main() {
         let app = app.clone();
         std::thread::spawn(move || server::serve(app, listener));
     }
+    ble::start(app.clone());
     {
         let app = app.clone();
         std::thread::spawn(move || loop {

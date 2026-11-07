@@ -161,6 +161,18 @@ impl Pairing {
         }
     }
 
+    /// `resume` for Bluetooth: the watch proves it holds a token by answering a fresh challenge
+    /// with HMAC-SHA256(token, challenge), so the token itself never goes over the air.
+    pub fn resume_proof(&mut self, challenge: &[u8], proof: &[u8]) -> bool {
+        use ring::hmac;
+        let answers = |t: &&String| {
+            let key = hmac::Key::new(hmac::HMAC_SHA256, t.as_bytes());
+            hmac::verify(&key, challenge, proof).is_ok()
+        };
+        let found = self.sessions.keys().find(answers).cloned();
+        found.is_some_and(|t| self.resume(&t))
+    }
+
     pub fn is_locked(&mut self, ip: IpAddr) -> bool {
         let now = Instant::now();
         self.global_fails
@@ -258,6 +270,10 @@ mod tests {
         };
         assert!(p.resume(&token));
         assert!(!p.resume("bogus"));
+        let key = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, token.as_bytes());
+        let proof = ring::hmac::sign(&key, b"challenge");
+        assert!(p.resume_proof(b"challenge", proof.as_ref()));
+        assert!(!p.resume_proof(b"another one", proof.as_ref()));
 
         // Lockout survives reconnects (state is per IP, not per socket) and blocks the right code too.
         for _ in 0..4 {

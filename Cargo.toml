@@ -32,9 +32,32 @@ windows-sys = { version = "0.61", features = [
 ] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem"] }
+# Already used by rustls; also signs the Bluetooth challenge (ble.rs).
+ring = "0.17"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
+# Bluetooth for the Apple Watch, through BlueZ. Needs libdbus-1-dev to build.
+bluer = { version = "0.17", features = ["bluetoothd"] }
+tokio = { version = "1", features = ["rt", "sync"] }
+futures = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+# Bluetooth for the Apple Watch, through WinRT.
+windows = { version = "0.62", features = [
+    "Devices_Bluetooth_GenericAttributeProfile",
+    "Devices_Bluetooth",
+    "Foundation",
+    "Foundation_Collections",
+    "Storage_Streams",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Bluetooth for the Apple Watch, through CoreBluetooth.
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-core-bluetooth = { version = "0.3", features = ["dispatch2"] }
+dispatch2 = "0.3"
 
 [build-dependencies]
 winresource = "0.1"

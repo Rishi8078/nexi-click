@@ -47,6 +47,20 @@ pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// `{"available":true,"level":45,"muted":false}`
+pub fn volume_value() -> Value {
+    let v = platform::volume();
+    json!({ "available": v.available, "level": v.level, "muted": v.muted })
+}
+
+/// The display layout the air mouse's laser mode aims across:
+/// `{"desktop":[w,h],"main":[x,y,w,h]}`, or None when the OS can't say.
+pub fn screens_value() -> Option<Value> {
+    let s = platform::screens()?;
+    let (x, y, w, h) = s.main;
+    Some(json!({ "desktop": [s.desktop.0, s.desktop.1], "main": [x, y, w, h] }))
+}
+
 impl App {
     pub fn new(port: u16, system_available: bool, pairing: Pairing, lan: LanInfo) -> Self {
         App {
@@ -135,9 +149,7 @@ impl App {
     }
 
     pub fn volume_json(&self) -> String {
-        let v = platform::volume();
-        json!({ "type": "volume_state", "state": { "available": v.available, "level": v.level, "muted": v.muted } })
-            .to_string()
+        json!({ "type": "volume_state", "state": volume_value() }).to_string()
     }
 
     pub fn set_network(&self, manual: Option<&str>) -> Result<(), &'static str> {
