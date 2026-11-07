@@ -134,7 +134,11 @@ fn nonempty_str(v: &Value, k: &str) -> Option<String> {
 
 /// Parse a JSON text frame. Returns `None` for anything malformed.
 pub fn parse_json(raw: &str) -> Option<Msg> {
-    let v: Value = serde_json::from_str(raw).ok()?;
+    parse_value(&serde_json::from_str(raw).ok()?)
+}
+
+/// One message, already parsed as JSON (an item of an `/api/input` request).
+pub fn parse_value(v: &Value) -> Option<Msg> {
     let ty = v.get("type")?.as_str()?;
     let pointer = |v: &Value| -> Option<Button> {
         norm(v, "x")?;
@@ -162,26 +166,26 @@ pub fn parse_json(raw: &str) -> Option<Msg> {
             }
         }
         "mouse_move" => Msg::MouseMove {
-            x: norm(&v, "x")?,
-            y: norm(&v, "y")?,
+            x: norm(v, "x")?,
+            y: norm(v, "y")?,
         },
         "mouse_move_delta" => Msg::MouseMoveDelta {
-            dx: delta(&v, "dx")?,
-            dy: delta(&v, "dy")?,
+            dx: delta(v, "dx")?,
+            dy: delta(v, "dy")?,
         },
-        "mouse_down" => Msg::MouseDown(pointer(&v)?),
-        "mouse_up" => Msg::MouseUp(pointer(&v)?),
-        "click" => Msg::Click(pointer(&v)?),
-        "scroll" => Msg::Scroll(num(&v, "deltaY")?),
-        "key" => Msg::Key(nonempty_str(&v, "key").filter(|k| !k.trim().is_empty())?),
-        "text" => Msg::Text(nonempty_str(&v, "text")?),
+        "mouse_down" => Msg::MouseDown(pointer(v)?),
+        "mouse_up" => Msg::MouseUp(pointer(v)?),
+        "click" => Msg::Click(pointer(v)?),
+        "scroll" => Msg::Scroll(num(v, "deltaY")?),
+        "key" => Msg::Key(nonempty_str(v, "key").filter(|k| !k.trim().is_empty())?),
+        "text" => Msg::Text(nonempty_str(v, "text")?),
         "navigate" => {
-            nonempty_str(&v, "url").filter(|u| !u.trim().is_empty())?;
+            nonempty_str(v, "url").filter(|u| !u.trim().is_empty())?;
             Msg::Navigate
         }
         "shortcut" => Msg::Shortcut(Shortcut::parse(v.get("action")?.as_str()?)?),
-        "volume_set" => Msg::VolumeSet(num(&v, "percent")?.clamp(0.0, 100.0)),
-        "volume_adjust" => Msg::VolumeAdjust(num(&v, "delta")?.clamp(-100.0, 100.0)),
+        "volume_set" => Msg::VolumeSet(num(v, "percent")?.clamp(0.0, 100.0)),
+        "volume_adjust" => Msg::VolumeAdjust(num(v, "delta")?.clamp(-100.0, 100.0)),
         "volume_mute_toggle" => Msg::VolumeMuteToggle,
         "system_sleep" => Msg::SystemSleep,
         "system_shutdown" => Msg::SystemShutdown,

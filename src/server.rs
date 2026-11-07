@@ -6,7 +6,7 @@ use crate::{
     host_page,
     pairing::AuthResult,
     platform,
-    protocol::{parse_binary, parse_json, Msg},
+    protocol::{parse_binary, parse_json, parse_value, Msg},
 };
 use serde_json::{json, Value};
 use std::{
@@ -440,6 +440,63 @@ fn handle_http(
                 }
             }
         }
+        // For apps that can't keep a WebSocket open: an Apple Watch app (watchOS only lets
+        // ordinary apps make plain HTTP requests) or a Shortcut. The same pairing code and the
+        // same JSON messages as the WebSocket, one request at a time. See docs/apps.md.
+        ("POST", "/api/pair" | "/api/input") if !origin_ok(req) => {
+            json_resp(s, "403 Forbidden", &json!({ "error": "Bad origin" }))
+        }
+        ("POST", "/api/pair") => {
+            let body: Value = serde_json::from_slice(&req.body).unwrap_or(Value::Null);
+            let ip = peer.ip().to_canonical();
+            let result = lock(&app.pairing).try_pair(ip, body.get("pairCode").and_then(Value::as_str));
+            match result {
+                AuthResult::Ok { token } => {
+                    eprintln!("[NexiClick] App paired ({ip})");
+                    json_resp(s, "200 OK", &json!({ "sessionToken": token }))
+                }
+                AuthResult::Rejected => json_resp(
+                    s,
+                    "401 Unauthorized",
+                    &json!({ "error": "Pairing code rejected." }),
+                ),
+                AuthResult::LockedOut => json_resp(
+                    s,
+                    "429 Too Many Requests",
+                    &json!({ "error": "Too many attempts. Try again in a few minutes." }),
+                ),
+            }
+        }
+        ("POST", "/api/input") => {
+            let token = req.header("authorization").and_then(|h| h.strip_prefix("Bearer "));
+            if !token.is_some_and(|t| lock(&app.pairing).resume(t.trim())) {
+                return json_resp(
+                    s,
+                    "401 Unauthorized",
+                    &json!({ "error": "Not paired. Pair again with the code on the PC." }),
+                );
+            }
+            // One message or a list of them; nothing runs unless every one is valid.
+            let items = match serde_json::from_slice(&req.body) {
+                Ok(Value::Array(list)) => list,
+                Ok(one) => vec![one],
+                Err(_) => vec![Value::Null],
+            };
+            let msgs: Option<Vec<Msg>> = items
+                .iter()
+                .map(|v| parse_value(v).filter(|m| !matches!(m, Msg::Auth { .. })))
+                .collect();
+            let Some(msgs) = msgs else {
+                return json_resp(s, "400 Bad Request", &json!({ "error": "Invalid message." }));
+            };
+            msgs.iter().for_each(|m| app.route(m));
+            let mut out = json!({ "ok": true });
+            if msgs.iter().any(Msg::touches_volume) {
+                let v = platform::volume();
+                out["volume"] = json!({ "available": v.available, "level": v.level, "muted": v.muted });
+            }
+            json_resp(s, "200 OK", &out)
+        }
         ("GET" | "HEAD", _) if path.starts_with("/host") || path.starts_with("/api/") => respond(
             s,
             "403 Forbidden",
@@ -790,6 +847,63 @@ mod tests {
         ] {
             assert!(!host_ok(bad), "{bad}");
         }
+    }
+
+    /// The watch / Shortcuts API: pair with the code, then send messages with the token.
+    #[test]
+    fn http_app_api() {
+        let path = std::env::temp_dir().join(format!("nexi-api-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let lan = crate::lan::LanInfo {
+            address: "127.0.0.1".into(),
+            addresses: Vec::new(),
+            manual: false,
+        };
+        let app = Arc::new(App::new(6776, true, crate::pairing::Pairing::load(Some(path.clone())), lan));
+        let code = lock(&app.pairing).code().to_owned();
+        let peer: SocketAddr = "192.168.1.30:50000".parse().unwrap();
+        let call = |path: &str, headers: &[(&str, &str)], body: &str| -> (String, Value) {
+            let mut h: Vec<(String, String)> = vec![("Host".into(), "192.168.1.10:6776".into())];
+            h.extend(headers.iter().map(|(k, v)| (k.to_string(), v.to_string())));
+            let req = Request {
+                method: "POST".into(),
+                path: path.into(),
+                headers: h,
+                body: body.as_bytes().to_vec(),
+                raw_head: Vec::new(),
+            };
+            let mut out = Vec::new();
+            handle_http(&app, &mut out, &req, peer).unwrap();
+            let text = String::from_utf8(out).unwrap();
+            let (head, body) = text.split_once("\r\n\r\n").unwrap();
+            let status = head.lines().next().unwrap().split(' ').nth(1).unwrap().to_owned();
+            (status, serde_json::from_str(body).unwrap())
+        };
+
+        assert_eq!(call("/api/pair", &[], r#"{"pairCode":"000000"}"#).0, "401");
+        let (status, body) = call("/api/pair", &[], &format!(r#"{{"pairCode":"{code}"}}"#));
+        assert_eq!(status, "200");
+        let token = body["sessionToken"].as_str().unwrap().to_owned();
+        let bearer = format!("Bearer {token}");
+        let auth = [("Authorization", bearer.as_str())];
+
+        // No token, a wrong one, and a web page on another site are all turned away.
+        let hide = r#"{"type":"cursor_visibility","visible":false}"#;
+        assert_eq!(call("/api/input", &[], hide).0, "401");
+        assert_eq!(call("/api/input", &[("Authorization", "Bearer nope")], hide).0, "401");
+        let evil = [auth[0], ("Origin", "https://evil.example")];
+        assert_eq!(call("/api/input", &evil, hide).0, "403");
+        assert!(app.cursor_visible.load(Ordering::Relaxed));
+
+        // One bad message in a list: nothing runs.
+        let mixed = format!(r#"[{hide}, {{"type":"nope"}}]"#);
+        assert_eq!(call("/api/input", &auth, &mixed).0, "400");
+        assert!(app.cursor_visible.load(Ordering::Relaxed));
+
+        assert_eq!(call("/api/input", &auth, hide), ("200".into(), json!({ "ok": true })));
+        assert!(!app.cursor_visible.load(Ordering::Relaxed));
+        assert_eq!(call("/api/input", &auth, "[]").0, "200"); // "still paired?"
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

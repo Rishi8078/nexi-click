@@ -2,7 +2,7 @@
 
 Nexi Click lets you control a Windows, macOS or Linux computer from your phone over Wi-Fi: mouse, keyboard, media and volume. It is one small program with nothing else to install on the computer. On the phone, scan the QR code it shows and the remote opens in the browser.
 
-The phone UI (`web/`) is embedded in the binary and supports `wss://` and an air mouse. There is also an optional [Android app](#android-app).
+The phone UI (`web/`) is embedded in the binary and supports `wss://` and an air mouse. There is also an optional [Android app](#android-app). To build another app for it (iPhone, Apple Watch), see [docs/apps.md](docs/apps.md).
 
 ## Build
 

@@ -149,8 +149,12 @@ impl Pairing {
         let found = self.sessions.keys().find(|t| ct_eq(t, token)).cloned();
         match found {
             Some(t) => {
-                self.sessions.insert(t, now_secs());
-                self.save();
+                // Last use, for expiry. Saved at most once a minute: an app sending one request
+                // per button press (the watch) shouldn't rewrite the file every time.
+                let now = now_secs();
+                if self.sessions.insert(t, now).is_none_or(|last| now.saturating_sub(last) >= 60) {
+                    self.save();
+                }
                 true
             }
             None => false,
