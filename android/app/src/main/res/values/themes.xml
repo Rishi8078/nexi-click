@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="night">#10132B</color>
+    <color name="night">#000000</color>
     <style name="Nexi" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/night</item>
     </style>

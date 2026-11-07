@@ -11,7 +11,7 @@ Open `guidelines.html` (or `guidelines.png`) for the one-page usage guide, and `
 
 | Folder | Contents |
 |---|---|
-| `logo/svg/` | Masters. `symbol`, `horizontal`, `stacked`, `wordmark`, each in `black`, `white`, `night` (for light backgrounds) and `on-dark` / `signal` / `ink` (for dark backgrounds). `symbol-small` and `symbol-tiny` are the small-size cuts. |
+| `logo/svg/` | Masters. `symbol`, `horizontal`, `stacked`, `wordmark`, each in `black` (for light backgrounds) and `white` (for dark ones). `symbol-small` and `symbol-tiny` are the small-size cuts. |
 | `logo/png/` | The same files as transparent PNGs (symbols 1024 px, lockups 2400 px wide). |
 | `app-icons/web/` | Drop-in replacements for `web/icons/` (same file names), plus `favicon.svg` and `favicon.ico`. |
 | `app-icons/windows/icon.ico` | Replacement for `assets/icon.ico`, used for the exe and the tray (16–256 px). |
@@ -24,20 +24,21 @@ Open `guidelines.html` (or `guidelines.png`) for the one-page usage guide, and `
 
 - **App icon, PWA, favicon**: the files in `app-icons/`. They already switch drawings by size: plain eyes at 16–20 px,
   ring eyes at 24–48 px, full detail from 64 px.
-- **Light background** (documents, the README on GitHub light): `nexi-click-horizontal-night.svg`.
-- **Dark background** (the app, the PC page): `nexi-click-horizontal-on-dark.svg`.
-- **One colour** (print, embroidery, stamps): `-black` or `-white`.
+- **Light background** (documents, print, the README on GitHub light): `nexi-click-horizontal-black.svg`.
+- **Dark background** (the app, the PC page): `nexi-click-horizontal-white.svg`. The white files use the reversed cut of
+  the owl, with slightly bigger holes, so the eyes don't fill in.
 
 ## Colours
 
-| Name | HEX | RGB | CMYK (proof first) | Use |
-|---|---|---|---|---|
-| Night | `#10132B` | 16 19 43 | 63 56 0 83 | Backgrounds, the logo on light |
-| Signal | `#4FE0D6` | 79 224 214 | 65 0 4 12 | The owl on dark |
-| Ink | `#EDF0FF` | 237 240 255 | 7 6 0 0 | The wordmark on dark |
+Black and white, nothing else. The logo is always one colour: black on light backgrounds, white on dark ones (21:1
+either way).
 
-Signal on Night is 11.3:1 and Night on White is 18.3:1. Never put Signal on white (1.6:1). The CMYK values are simple
-conversions; get a printer's proof and pick a Pantone match from a physical guide before spot-colour printing.
+| Name | HEX | RGB | CMYK | Use |
+|---|---|---|---|---|
+| Black | `#000000` | 0 0 0 | 0 0 0 100 | The logo on light, the app icon tile |
+| White | `#FFFFFF` | 255 255 255 | 0 0 0 0 | The logo on dark |
+
+The app's dark interface uses neutral greys between these (`web/controller.css`), with white marking what is active.
 
 ## Type
 
@@ -51,8 +52,8 @@ pip install fonttools skia-pathops pillow
 python3 brand/source/build_owl.py
 ```
 
-PNG rendering uses the logo-design skill's `render_png.py` (headless Chrome). If it lives somewhere else, set
-`LOGO_SCRIPTS`.
+PNG rendering needs a `render_png.py` module with `render(src, dst, width, height) -> bool` (headless Chrome works).
+Put it next to `build_owl.py`, or set `LOGO_SCRIPTS` to its folder.
 
 ## Craft notes
 

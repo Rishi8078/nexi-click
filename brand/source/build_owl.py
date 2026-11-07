@@ -17,7 +17,7 @@ REPO = os.path.dirname(BRAND)
 FONT = os.path.join(REPO, 'web', 'fonts', 'barlow-semi-condensed-700.woff2')
 SCRIPTS = os.environ.get('LOGO_SCRIPTS', HERE)
 
-NIGHT, SIGNAL, INK = '#10132b', '#4fe0d6', '#edf0ff'
+BLACK, WHITE = '#000000', '#ffffff'
 
 # ---------------------------------------------------------------- the owl ----
 # Built on a 256 grid: body 112 wide (x 72–184), eyes Ø42 on y 114, two rows of three buttons.
@@ -97,25 +97,21 @@ def build():
     out = []
     # symbol
     sym = owl_fit('master', 0, 0, OWL_H); sym_r = owl_fit('reversed', 0, 0, OWL_H)
-    out += [write_svg(f'{svg_dir}/nexi-click-symbol-black.svg', [(sym, '#000000')], 'Nexi Click'),
-            write_svg(f'{svg_dir}/nexi-click-symbol-night.svg', [(sym, NIGHT)], 'Nexi Click'),
-            write_svg(f'{svg_dir}/nexi-click-symbol-signal.svg', [(sym_r, SIGNAL)], 'Nexi Click'),
-            write_svg(f'{svg_dir}/nexi-click-symbol-white.svg', [(sym_r, '#ffffff')], 'Nexi Click'),
-            write_svg(f'{svg_dir}/nexi-click-symbol-small-black.svg', [(owl_fit('small', 0, 0, OWL_H), '#000000')], 'Nexi Click'),
-            write_svg(f'{svg_dir}/nexi-click-symbol-tiny-black.svg', [(owl_fit('tiny', 0, 0, OWL_H), '#000000')], 'Nexi Click')]
+    out += [write_svg(f'{svg_dir}/nexi-click-symbol-black.svg', [(sym, BLACK)], 'Nexi Click'),
+            write_svg(f'{svg_dir}/nexi-click-symbol-white.svg', [(sym_r, WHITE)], 'Nexi Click'),
+            write_svg(f'{svg_dir}/nexi-click-symbol-small-black.svg', [(owl_fit('small', 0, 0, OWL_H), BLACK)], 'Nexi Click'),
+            write_svg(f'{svg_dir}/nexi-click-symbol-tiny-black.svg', [(owl_fit('tiny', 0, 0, OWL_H), BLACK)], 'Nexi Click')]
     # lockups
     for name, (o, o_r, w) in lockups().items():
-        out += [write_svg(f'{svg_dir}/nexi-click-{name}-black.svg', [(o, '#000000'), (w, '#000000')], 'Nexi Click'),
-                write_svg(f'{svg_dir}/nexi-click-{name}-night.svg', [(o, NIGHT), (w, NIGHT)], 'Nexi Click'),
-                write_svg(f'{svg_dir}/nexi-click-{name}-on-dark.svg', [(o_r, SIGNAL), (w, INK)], 'Nexi Click'),
-                write_svg(f'{svg_dir}/nexi-click-{name}-white.svg', [(o_r, '#ffffff'), (w, '#ffffff')], 'Nexi Click')]
+        out += [write_svg(f'{svg_dir}/nexi-click-{name}-black.svg', [(o, BLACK), (w, BLACK)], 'Nexi Click'),
+                write_svg(f'{svg_dir}/nexi-click-{name}-white.svg', [(o_r, WHITE), (w, WHITE)], 'Nexi Click')]
     wm = wordmark(100)
     out += [write_svg(f'{svg_dir}/nexi-click-wordmark-{c}.svg', [(wm, v)], 'Nexi Click')
-            for c, v in (('black', '#000000'), ('night', NIGHT), ('ink', INK), ('white', '#ffffff'))]
+            for c, v in (('black', BLACK), ('white', WHITE))]
     return out
 
 # ---------------------------------------------------------------- icons ----
-def tile_svg(path, size, kind, owl_frac, radius_frac, bg=NIGHT, fg=SIGNAL, nudge=-0.02):
+def tile_svg(path, size, kind, owl_frac, radius_frac, bg=BLACK, fg=WHITE, nudge=-0.02):
     """Owl (owl_frac of the tile height) centred on a tile; nudged up 2 % because the tufts' tips are light."""
     h = size * owl_frac; w = OWL_W * h / OWL_H
     o = owl_fit(kind, (size - w) / 2, (size - h) / 2 + nudge * size, h)
@@ -172,6 +168,8 @@ if __name__ == '__main__':
     sys.path.insert(0, SCRIPTS)
     import render_png
     def render(src, dst, w, h):
+        if os.path.exists(dst):
+            os.remove(dst)  # else a renderer that fails can leave the old file looking like a success
         if not render_png.render(src, dst, w, h):
             sys.exit(f'could not render {src}: no backend (see render_png.py --which)')
     files = build()

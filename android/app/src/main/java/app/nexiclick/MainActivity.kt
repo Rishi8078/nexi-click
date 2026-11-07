@@ -177,7 +177,7 @@ class MainActivity : Activity() {
     }
 
     private companion object {
-        const val NIGHT = 0xFF10132B.toInt()
+        const val NIGHT = 0xFF000000.toInt()
         fun parseCert(bytes: ByteArray) =
             CertificateFactory.getInstance("X.509").generateCertificate(bytes.inputStream()) as X509Certificate
         fun b64(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)

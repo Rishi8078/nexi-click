@@ -8,9 +8,9 @@
   @font-face { font-family: Barlow; font-weight: 400; src: url(../web/fonts/barlow-400.woff2) format('woff2'); }
   @font-face { font-family: Barlow; font-weight: 600; src: url(../web/fonts/barlow-600.woff2) format('woff2'); }
   @font-face { font-family: 'Barlow Semi Condensed'; font-weight: 700; src: url(../web/fonts/barlow-semi-condensed-700.woff2) format('woff2'); }
-  :root { --night: #10132b; --sheet: #161a35; --signal: #4fe0d6; --ink: #edf0ff; --dim: #5b607f; --line: #e3e4ec; --paper: #f7f7fa; }
+  :root { --black: #000000; --white: #ffffff; --dim: #666666; --line: #e5e5e5; --paper: #f7f7f7; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--night); font: 400 16px/1.5 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--paper); color: var(--black); font: 400 16px/1.5 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   main { max-width: 1120px; margin: 0 auto; padding: 56px 40px 64px; }
   h1, h2 { font-family: 'Barlow Semi Condensed', Barlow, sans-serif; font-weight: 700; margin: 0; }
   h1 { font-size: 44px; line-height: 1.05; }
@@ -21,17 +21,17 @@
   .grid { display: grid; gap: 16px; }
   .two { grid-template-columns: 1fr 1fr; }
   .four { grid-template-columns: repeat(4, 1fr); }
-  .card { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 1px 2px rgba(16,19,43,.06), 0 0 0 1px rgba(16,19,43,.05); }
-  .card.dark { background: var(--night); color: var(--ink); }
+  .card { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.05); }
+  .card.dark { background: var(--black); color: var(--white); }
   .card .art { height: 150px; display: grid; place-items: center; }
   .card .art img { width: 100%; height: 130px; object-fit: contain; }
   .label { font-weight: 600; margin-top: 16px; }
   .note { color: var(--dim); font-size: 14px; margin-top: 2px; }
-  .dark .note { color: #9aa0c3; }
+  .dark .note { color: #999999; }
   .clear { display: flex; justify-content: center; padding: 28px; }
-  .clear .zone { outline: 2px dashed var(--signal); outline-offset: 0; padding: 26.5px; background: repeating-linear-gradient(45deg, rgba(79,224,214,.10) 0 6px, transparent 6px 12px); }
+  .clear .zone { outline: 2px dashed var(--black); outline-offset: 0; padding: 26.5px; background: repeating-linear-gradient(45deg, rgba(0,0,0,.08) 0 6px, transparent 6px 12px); }
   .clear .zone img { display: block; height: 120px; background: var(--paper); }
-  .swatch { border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(16,19,43,.08); background: #fff; }
+  .swatch { border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.12); background: #fff; }
   .swatch .chip { height: 96px; }
   .swatch .meta { padding: 14px 16px 16px; font-size: 14px; }
   .swatch .meta b { display: block; font-size: 16px; }
@@ -56,13 +56,13 @@
   <section>
     <h2>Versions</h2>
     <div class="grid two">
-      <div class="card"><div class="art"><img src="logo/svg/nexi-click-horizontal-night.svg" alt="Horizontal lockup"></div>
+      <div class="card"><div class="art"><img src="logo/svg/nexi-click-horizontal-black.svg" alt="Horizontal lockup"></div>
         <p class="label">Horizontal (primary)</p><p class="note">Headers, the README, the PC page. <code>nexi-click-horizontal-*</code></p></div>
-      <div class="card dark"><div class="art"><img src="logo/svg/nexi-click-horizontal-on-dark.svg" alt="Horizontal lockup on dark"></div>
-        <p class="label">Horizontal on dark</p><p class="note">Signal owl, ink wordmark. <code>-on-dark</code></p></div>
-      <div class="card"><div class="art"><img src="logo/svg/nexi-click-stacked-night.svg" alt="Stacked lockup"></div>
+      <div class="card dark"><div class="art"><img src="logo/svg/nexi-click-horizontal-white.svg" alt="Horizontal lockup on dark"></div>
+        <p class="label">Horizontal on dark</p><p class="note">All white, with the reversed cut of the owl. <code>-white</code></p></div>
+      <div class="card"><div class="art"><img src="logo/svg/nexi-click-stacked-black.svg" alt="Stacked lockup"></div>
         <p class="label">Stacked</p><p class="note">Square or tall spaces: splash screens, stickers. <code>nexi-click-stacked-*</code></p></div>
-      <div class="card dark"><div class="art"><img src="logo/svg/nexi-click-symbol-signal.svg" alt="Symbol"></div>
+      <div class="card dark"><div class="art"><img src="logo/svg/nexi-click-symbol-white.svg" alt="Symbol"></div>
         <p class="label">Symbol</p><p class="note">App icon, favicon, avatars, where the name is already nearby.</p></div>
     </div>
   </section>
@@ -70,7 +70,7 @@
   <section>
     <h2>Clear space</h2>
     <div class="card">
-      <div class="clear"><div class="zone"><img src="logo/svg/nexi-click-horizontal-night.svg" alt=""></div></div>
+      <div class="clear"><div class="zone"><img src="logo/svg/nexi-click-horizontal-black.svg" alt=""></div></div>
       <p class="note" style="text-align:center">Keep one <b>eye width</b> (the owl's eye) clear on every side. It scales with the logo.</p>
     </div>
   </section>
@@ -80,8 +80,8 @@
     <div class="card">
       <p>The owl comes in three cuts. Each one is drawn for its size range, so details never turn into grey noise. The app icons already use the right cut.</p>
       <div class="sizes">
-        <figure><img src="logo/svg/nexi-click-symbol-night.svg" height="96" alt=""><b>Full</b> · 64 px and up</figure>
-        <figure><img src="logo/svg/nexi-click-symbol-night.svg" height="64" alt="">64 px</figure>
+        <figure><img src="logo/svg/nexi-click-symbol-black.svg" height="96" alt=""><b>Full</b> · 64 px and up</figure>
+        <figure><img src="logo/svg/nexi-click-symbol-black.svg" height="64" alt="">64 px</figure>
         <figure><img src="logo/svg/nexi-click-symbol-small-black.svg" height="32" alt=""><b>Small</b> · 24–48 px</figure>
         <figure><img src="logo/svg/nexi-click-symbol-tiny-black.svg" height="16" alt=""><b>Tiny</b> · 16–20 px</figure>
       </div>
@@ -96,20 +96,17 @@
 
   <section>
     <h2>Colour</h2>
-    <div class="grid four">
-      <div class="swatch"><div class="chip" style="background:#10132b"></div><div class="meta"><b>Night</b><code>#10132B · RGB 16 19 43<br>CMYK 63 56 0 83*</code></div></div>
-      <div class="swatch"><div class="chip" style="background:#4fe0d6"></div><div class="meta"><b>Signal</b><code>#4FE0D6 · RGB 79 224 214<br>CMYK 65 0 4 12*</code></div></div>
-      <div class="swatch"><div class="chip" style="background:#edf0ff"></div><div class="meta"><b>Ink</b><code>#EDF0FF · RGB 237 240 255<br>CMYK 7 6 0 0*</code></div></div>
-      <div class="swatch"><div class="chip" style="background:#fff"></div><div class="meta"><b>White / Black</b><code>one-colour versions<br>for print and stamps</code></div></div>
+    <p>Black and white, nothing else. The owl and the wordmark are always one colour: black on light backgrounds, white on dark ones.</p>
+    <div class="grid two" style="margin-top:16px">
+      <div class="swatch"><div class="chip" style="background:#000"></div><div class="meta"><b>Black</b><code>#000000 · RGB 0 0 0<br>CMYK 0 0 0 100</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#fff"></div><div class="meta"><b>White</b><code>#FFFFFF · RGB 255 255 255<br>CMYK 0 0 0 0</code></div></div>
     </div>
     <table style="margin-top:18px">
       <tr><th>Pairing</th><th>Contrast</th><th>Use</th></tr>
-      <tr><td>Signal owl on Night</td><td>11.3 : 1</td><td>Primary: app icon, dark screens</td></tr>
-      <tr><td>Ink wordmark on Night</td><td>16.1 : 1</td><td>With the signal owl on dark</td></tr>
-      <tr><td>Night on White or Ink</td><td>18.3 : 1</td><td>Light backgrounds, documents</td></tr>
-      <tr><td>Signal on White</td><td>1.6 : 1</td><td><b>Never.</b> Use Night on light backgrounds</td></tr>
+      <tr><td>White on Black</td><td>21 : 1</td><td>Primary: app icon, the app, dark screens</td></tr>
+      <tr><td>Black on White</td><td>21 : 1</td><td>Light backgrounds, documents, print</td></tr>
     </table>
-    <p class="note" style="margin-top:10px">* Simple conversions from RGB. Ask the printer for a proof, and pick a Pantone match from a physical guide before spot-colour printing.</p>
+    <p class="note" style="margin-top:10px">On dark backgrounds use the <code>-white</code> files: they use the reversed cut of the owl, with slightly bigger holes, so the eyes don't fill in.</p>
   </section>
 
   <section>
@@ -124,12 +121,12 @@
     <div class="card">
       <ul class="donts">
         <li>Stretch, squash, rotate or tilt the owl</li>
-        <li>Put Signal cyan on white or light grey</li>
-        <li>Recolour outside the palette, or use gradients</li>
+        <li>Use grey or a low-contrast background behind it</li>
+        <li>Colour it, or use gradients. It is black or white</li>
         <li>Add shadows, outlines, glows or other effects</li>
         <li>Rearrange or resize the parts of a lockup</li>
         <li>Use the full owl below 64 px (use the small or tiny cut)</li>
-        <li>Place it on busy photos without a Night tile behind it</li>
+        <li>Place it on busy photos without a black tile behind it</li>
         <li>Animate it on a loop. Motion plays once, then rests</li>
       </ul>
     </div>
