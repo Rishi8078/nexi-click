@@ -1,0 +1,40 @@
+{
+  "brand": "Nexi Click",
+  "tagline": "Your phone is the remote",
+  "brief": "Nexi Click turns a phone into a remote for the PC or TV over Wi-Fi, straight from the browser with no app to install. It lives in the living room at night: relaxed, a little playful, and dependable.",
+  "adjectives": ["playful", "relaxed", "night-time", "dependable"],
+  "criteria": "Success: one memorable silhouette with two readings, recognisable at 16 px, works in one colour and reversed, feels at home on a dark screen.",
+  "industry": "consumer-app",
+  "nav": ["How it works", "Download", "Help"],
+  "brand_color": "#4fe0d6",
+  "tile_color": "#10132b",
+  "greyscale": false,
+  "final": true,
+  "designer": "Nexi Click",
+  "round": 3,
+  "concepts": [
+    {
+      "name": "Night owl remote",
+      "symbol": "../logo/svg/nexi-click-symbol-night.svg",
+      "lockup": "../logo/svg/nexi-click-horizontal-night.svg",
+      "stacked": "../logo/svg/nexi-click-stacked-night.svg",
+      "symbol_on_tile": "../logo/svg/nexi-click-symbol-signal.svg",
+      "symbol_on_dark": "../logo/svg/nexi-click-symbol-signal.svg",
+      "lockup_on_dark": "../logo/svg/nexi-click-horizontal-on-dark.svg",
+      "stacked_on_dark": "../logo/svg/nexi-click-stacked-on-dark.svg",
+      "idea": "A TV remote that is also a night owl: its two round buttons are the eyes, looking up at the screen.",
+      "rationale": [
+        "One silhouette, two readings: owl first, remote on a second look",
+        "The owl carries the living-room-at-night mood; the remote says what the product does",
+        "Drawn in three cuts (full, small, tiny) so it stays clear from 512 px down to a 16 px tab",
+        "Signal cyan on night indigo: 11.3:1 contrast, the same palette as the app"
+      ]
+    }
+  ],
+  "recommendation": "Night owl remote, in signal cyan on night indigo.",
+  "next_steps": [
+    "Install the new icons in the app (web/icons, favicon, Windows icon)",
+    "Use the horizontal lockup in the README and on the PC host page",
+    "Optional: a short play-once owl animation for the 'Phone connected' moment"
+  ]
+}

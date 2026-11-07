@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Nexi Click</title>
+    <meta name="description" content="Control your PC from your phone: trackpad, volume, media keys and keyboard." />
+
+    <!-- ── PWA: Web App Manifest ── -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- ── PWA: Theme & Status Bar ── -->
+    <meta name="theme-color" content="#10132b" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- ── Apple PWA (iOS) ── -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Nexi Click" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!-- Apple splash screens / startup images are optional but recommended -->
+    <link rel="apple-touch-startup-image" href="/icons/icon-512.png" />
+
+    <!-- ── Android PWA: maskable icon for adaptive icon rendering ── -->
+    <!-- (Handled by manifest.json icons with purpose: maskable) -->
+
+    <!-- ── Favicons ── -->
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+
+    <!-- ── Fonts ── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- ── Styles ── -->
+    <link rel="stylesheet" href="/controller.css" />
+  </head>
+  <body>
+    <main class="app" id="app">
+
+      <!-- ════════════════════════════════════
+           PAIR SCREEN  (visible when offline)
+           ════════════════════════════════════ -->
+      <div class="screen screen--pair" id="pair-screen">
+        <header class="pair__bar">
+          <p class="pair__brand"><img src="/icons/owl.svg" alt="" width="17" height="26" />Nexi Click</p>
+          <button class="pair__secure" id="secure-open" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            Trust this PC
+          </button>
+        </header>
+
+        <form class="pair" id="pair-form" autocomplete="off">
+          <h1 class="pair__title">Enter the code on your PC</h1>
+
+          <label class="pair__readout" id="pair-readout">
+            <input class="pair__input" id="pair-code" name="pair-code"
+                   aria-label="Pairing code" inputmode="none" maxlength="6"
+                   pattern="[0-9]*" autocomplete="off" spellcheck="false" />
+            <span class="pair__digits" aria-hidden="true">
+              <span class="pair__digit"></span><span class="pair__digit"></span><span class="pair__digit"></span>
+              <span class="pair__digit"></span><span class="pair__digit"></span><span class="pair__digit"></span>
+            </span>
+          </label>
+
+          <div class="pair__status" id="pair-status" data-state="idle" role="status" aria-live="polite">
+            <span class="led" id="conn-dot"></span>
+            <span id="conn-label"></span>
+          </div>
+
+          <div class="keypad" id="pair-keypad" role="group" aria-label="Number pad">
+            <button class="keypad__key" type="button" data-digit="1">1</button>
+            <button class="keypad__key" type="button" data-digit="2">2</button>
+            <button class="keypad__key" type="button" data-digit="3">3</button>
+            <button class="keypad__key" type="button" data-digit="4">4</button>
+            <button class="keypad__key" type="button" data-digit="5">5</button>
+            <button class="keypad__key" type="button" data-digit="6">6</button>
+            <button class="keypad__key" type="button" data-digit="7">7</button>
+            <button class="keypad__key" type="button" data-digit="8">8</button>
+            <button class="keypad__key" type="button" data-digit="9">9</button>
+            <button class="keypad__key keypad__key--quiet" type="button" data-digit="back" aria-label="Delete last digit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z" /><path d="m12.5 9.5 5 5m0-5-5 5" /></svg>
+            </button>
+            <button class="keypad__key" type="button" data-digit="0">0</button>
+            <button class="keypad__key keypad__key--go" id="connect-btn" type="submit" disabled>Connect</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ════════════════════════════════════
+           REMOTE SCREEN  (visible when connected)
+           ════════════════════════════════════ -->
+      <div class="screen screen--remote" id="remote-screen" hidden>
+
+        <!-- ── Header ── -->
+        <header class="header">
+          <p class="header__status" id="header-status" data-state="idle" role="status" aria-live="polite">
+            <span class="led" aria-hidden="true"></span>
+            <span id="header-label">Not connected</span>
+          </p>
+          <div class="header__actions">
+            <button class="header__btn" id="help-open" type="button" aria-label="Help" aria-haspopup="dialog" aria-controls="help-dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M9.8 9.4a2.35 2.35 0 0 1 4.55.8c0 1.75-2.35 2.05-2.35 3.5" />
+                <path d="M12 16.8h.01" />
+              </svg>
+            </button>
+            <button class="header__btn" id="settings-btn" type="button" aria-label="Remote settings">
+              <span class="icon-slot" data-hgi="settings"></span>
+            </button>
+            <button class="header__btn header__btn--power" id="power-btn" type="button" aria-label="Power options">
+              <span class="icon-slot" data-hgi="power"></span>
+            </button>
+          </div>
+        </header>
+        <aside class="settings" id="settings-panel" aria-label="Remote settings" hidden>
+          <label class="settings__row" for="pointer-speed">
+            <span>Pointer speed</span>
+            <input class="settings__range" id="pointer-speed" type="range" min="1" max="3.2" step="0.1" value="1.0" />
+            <strong id="pointer-speed-value">1.0x</strong>
+          </label>
+          <label class="settings__row" for="cursor-visibility">
+            <span>Show remote cursor</span>
+            <input class="settings__switch" id="cursor-visibility" type="checkbox" checked />
+          </label>
+          <label class="settings__row" for="power-action">
+            <span>Power button</span>
+            <select class="settings__select" id="power-action">
+              <option value="sleep">Sleep</option>
+              <option value="shutdown">Shut down</option>
+            </select>
+          </label>
+        </aside>
+
+        <!-- ── Panel container ── -->
+        <div class="panels" id="panels">
+
+          <!-- ─── Panel: Remote ─── -->
+          <section class="panel" id="panel-remote" data-panel="remote">
+            <div class="trackpad-wrap">
+              <div class="trackpad" id="trackpad">
+                <span class="trackpad__hint">Swipe to move cursor</span>
+              </div>
+              <div class="trackpad-tools" aria-label="Desktop trackpad tools">
+                <button class="trackpad-tool" id="btn-left-drag" type="button" aria-label="Hold left mouse button" aria-pressed="false">Hold</button>
+                <button class="trackpad-tool" id="btn-right-click" type="button" aria-label="Right click">Right click</button>
+                <button class="trackpad-tool" id="btn-middle-click" type="button" aria-label="Middle click">Middle click</button>
+                <button class="trackpad-tool" id="btn-lock" type="button" aria-label="Capture mouse pointer" aria-pressed="false">Capture</button>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <button class="ctrl-btn" id="btn-back" type="button" aria-label="Back">
+                <span class="icon-slot" data-hgi="left"></span>
+              </button>
+              <button class="ctrl-btn ctrl-btn--primary" id="btn-home" type="button" aria-label="Home">
+                <span class="icon-slot icon-slot--lg" data-hgi="home"></span>
+              </button>
+              <button class="ctrl-btn" id="btn-playpause" type="button" aria-label="Play / Pause">
+                <span class="icon-slot" data-hgi="pause"></span>
+              </button>
+            </div>
+            <div class="vol-row">
+              <button class="vol-btn vol-btn--mute" id="mute-toggle" type="button" aria-label="Mute" aria-pressed="false">
+                <span class="icon-slot" data-hgi="volumeMute"></span>
+              </button>
+              <button class="vol-btn" id="vol-down" type="button" aria-label="Volume down">
+                <span class="icon-slot" data-hgi="volumeDown"></span>
+              </button>
+              <div class="vol-display">
+                <div class="vol-track" id="volume-track" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="vol-fill" id="volume-fill"><span class="vol-thumb" id="volume-thumb" aria-hidden="true"></span></div></div>
+                <span class="vol-label" id="volume-value">--</span>
+              </div>
+              <button class="vol-btn" id="vol-up" type="button" aria-label="Volume up">
+                <span class="icon-slot" data-hgi="volumeUp"></span>
+              </button>
+            </div>
+            <div class="input-row">
+              <input class="input" id="kb-input" placeholder="Type to send to your PC" autocomplete="off" autocorrect="off" spellcheck="false" />
+              <button class="input-clear" id="kb-clear" type="button" aria-label="Clear">
+                <span class="icon-slot" data-hgi="cancel"></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- ─── Panel: Air mouse ─── -->
+          <section class="panel" id="panel-air" data-panel="air" hidden>
+            <div class="air-pad" id="air-pad" data-state="off" role="button" tabindex="0" aria-describedby="air-sub">
+              <div class="air-pad__rings" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="air-pad__beam" aria-hidden="true"></div>
+              <p class="air-pad__title" id="air-title">Tap to enable motion</p>
+              <p class="air-pad__sub" id="air-sub">Your phone becomes a pointer</p>
+            </div>
+            <div class="air-buttons">
+              <button class="air-btn air-btn--left" id="air-left" type="button" aria-label="Left button. Hold to drag while pointing">
+                <span>Left</span><small>hold to drag</small>
+              </button>
+              <div class="air-wheel" id="air-wheel" role="slider" aria-label="Scroll wheel: swipe up or down" aria-valuetext="Swipe to scroll"></div>
+              <button class="air-btn" id="air-right" type="button" aria-label="Right click">
+                <span>Right</span><small>click</small>
+              </button>
+            </div>
+            <div class="air-footer">
+              <button class="air-chip" id="air-lock" type="button" aria-pressed="false">Always point</button>
+              <button class="air-chip" id="air-laser" type="button" aria-pressed="false"
+                      aria-label="Laser: the cursor goes where the phone points">Laser</button>
+              <button class="air-chip air-chip--end" id="air-center" type="button" hidden
+                      aria-label="Center: the direction the phone points now becomes the middle of the screen">Center</button>
+            </div>
+          </section>
+
+          <!-- ─── Panel: Media ─── -->
+          <section class="panel" id="panel-media" data-panel="media" hidden>
+            <span class="section-label">Playback</span>
+            <div class="grid grid--3">
+              <button class="tile" type="button" data-shortcut="seek_back">
+                <span class="icon-slot" data-hgi="replay" data-hgi-rotate="180"></span>
+                <span>-10s</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="fullscreen">
+                <span class="icon-slot" data-hgi="fullscreen"></span>
+                <span>Fullscreen</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="seek_forward">
+                <span class="icon-slot" data-hgi="replay"></span>
+                <span>+10s</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="captions">
+                <span class="icon-slot" data-hgi="captions"></span>
+                <span>Captions</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="speed_down">
+                <span class="tile__char">&lt;</span>
+                <span>Slower</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="speed_up">
+                <span class="tile__char">&gt;</span>
+                <span>Faster</span>
+              </button>
+            </div>
+            <span class="section-label">Browser</span>
+            <div class="grid grid--4">
+              <button class="tile" type="button" data-shortcut="go_home">
+                <span class="icon-slot" data-hgi="home"></span>
+                <span>Home</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="go_back">
+                <span class="icon-slot" data-hgi="left"></span>
+                <span>Back</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="go_forward">
+                <span class="icon-slot" data-hgi="right"></span>
+                <span>Forward</span>
+              </button>
+              <button class="tile" type="button" data-shortcut="reload">
+                <span class="icon-slot" data-hgi="reload"></span>
+                <span>Reload</span>
+              </button>
+            </div>
+            <span class="section-label">Open a website <span class="pro-badge">Pro</span></span>
+            <div class="nav-row pro-locked">
+              <input class="input" id="url-input" placeholder="https://youtube.com" autocomplete="off" disabled />
+              <button class="nav-go" id="nav-btn" type="button" disabled>Go</button>
+            </div>
+            <p class="pro-note">Open any website on your PC. Available in Nexi Click Pro.</p>
+          </section>
+
+          <!-- ─── Panel: Input ─── -->
+          <section class="panel" id="panel-input" data-panel="input" hidden>
+            <span class="section-label">Common keys</span>
+            <div class="grid grid--3">
+              <button class="tile tile--sm" data-key="Enter" type="button">Enter</button>
+              <button class="tile tile--sm" data-key="Backspace" type="button">Delete</button>
+              <button class="tile tile--sm" data-key="Space" type="button">Space</button>
+              <button class="tile tile--sm" data-key="Tab" type="button">Tab</button>
+              <button class="tile tile--sm" data-key="Escape" type="button">Esc</button>
+              <button class="tile tile--sm" data-key="Home" type="button">Home</button>
+            </div>
+
+            <span class="section-label">Arrows</span>
+            <div class="dpad">
+              <button class="dpad__btn dpad__btn--up" data-key="ArrowUp" type="button" aria-label="Up">
+                <span class="icon-slot" data-hgi="up"></span>
+              </button>
+              <button class="dpad__btn dpad__btn--left" data-key="ArrowLeft" type="button" aria-label="Left">
+                <span class="icon-slot" data-hgi="left"></span>
+              </button>
+              <button class="dpad__btn dpad__btn--ok" id="dpad-ok" type="button" aria-label="OK / Enter">OK</button>
+              <button class="dpad__btn dpad__btn--right" data-key="ArrowRight" type="button" aria-label="Right">
+                <span class="icon-slot" data-hgi="right"></span>
+              </button>
+              <button class="dpad__btn dpad__btn--down" data-key="ArrowDown" type="button" aria-label="Down">
+                <span class="icon-slot" data-hgi="down"></span>
+              </button>
+            </div>
+            <button class="mode-switch-btn pro-locked" id="switch-tv-mode" type="button" disabled>
+              <span>Switch to TV Mode</span>
+              <span class="pro-badge">Pro</span>
+            </button>
+            <p class="pro-note">A full-screen launcher for streaming apps. Available in Nexi Click Pro.</p>
+          </section>
+
+        </div>
+
+        <!-- ── Tab Bar ── -->
+        <nav class="tab-bar" id="tab-bar">
+          <button class="tab tab--active" data-tab="remote" type="button">
+            <span class="icon-slot tab__icon" data-hgi="tv"></span>
+            <span>Remote</span>
+          </button>
+          <button class="tab" data-tab="air" type="button">
+            <span class="icon-slot tab__icon" data-hgi="air"></span>
+            <span>Air</span>
+          </button>
+          <button class="tab" data-tab="media" type="button">
+            <span class="icon-slot tab__icon" data-hgi="play"></span>
+            <span>Media</span>
+          </button>
+          <button class="tab" data-tab="input" type="button">
+            <span class="icon-slot tab__icon" data-hgi="keyboard"></span>
+            <span>Keys</span>
+          </button>
+        </nav>
+      </div>
+
+      <dialog class="help-dialog" id="help-dialog" aria-modal="true" aria-labelledby="help-title">
+        <section class="help-sheet">
+          <header class="help-sheet__header">
+            <div>
+              <p class="help-sheet__step" id="help-step" role="status" aria-live="polite" aria-atomic="true">Guide 1 of 4</p>
+              <h2 class="help-sheet__title" id="help-title">Use your phone like a trackpad</h2>
+            </div>
+            <button class="help-sheet__close" id="help-close" type="button" aria-label="Close help">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+            </button>
+          </header>
+
+          <div class="help-viewport" id="help-viewport">
+            <div class="help-track" id="help-track">
+              <article class="help-card" data-help-card="0" aria-hidden="false">
+                <div class="gesture-stage" aria-hidden="true">
+                  <svg class="gesture-svg" viewBox="0 0 320 184" role="img">
+                    <path class="gesture-trail" d="M56 82c54-34 133-38 203 4" />
+                    <circle class="gesture-cursor" cx="246" cy="75" r="9" />
+                    <g class="gesture-hand gesture-hand--move">
+                      <image href="/gestures/one-finger.png" x="123" y="65" width="142" height="242" />
+                    </g>
+                    <circle class="gesture-contact" cx="163" cy="71" r="18" />
+                  </svg>
+                </div>
+                <div class="help-card__copy">
+                  <h3>Move the pointer</h3>
+                  <p>Glide one finger anywhere on the trackpad. Short, relaxed strokes give you the best control.</p>
+                </div>
+              </article>
+
+              <article class="help-card" data-help-card="1" aria-hidden="true">
+                <div class="gesture-stage" aria-hidden="true">
+                  <svg class="gesture-svg" viewBox="0 0 320 184" role="img">
+                    <rect class="gesture-object gesture-object--start" x="107" y="68" width="54" height="42" rx="10" />
+                    <rect class="gesture-object gesture-object--target" x="218" y="68" width="54" height="42" rx="10" />
+                    <path class="gesture-trail" d="M134 91h111" />
+                    <g class="gesture-hand gesture-hand--drag">
+                      <image href="/gestures/one-finger.png" x="94" y="67" width="142" height="242" />
+                    </g>
+                    <circle class="gesture-contact gesture-contact--hold" cx="134" cy="73" r="18" />
+                  </svg>
+                </div>
+                <div class="help-card__copy">
+                  <h3>Click and drag</h3>
+                  <p>Tap once to click. For drag-and-drop, turn on <strong>Hold</strong>, then move with one finger and tap Hold again to release.</p>
+                </div>
+              </article>
+
+              <article class="help-card" data-help-card="2" aria-hidden="true">
+                <div class="gesture-stage" aria-hidden="true">
+                  <svg class="gesture-svg" viewBox="0 0 320 184" role="img">
+                    <path class="gesture-scroll-line" d="M242 50v76m0-76-10 12m10-12 10 12m-10 64-10-12m10 12 10-12" />
+                    <g class="gesture-hand gesture-hand--two">
+                      <image href="/gestures/two-fingers.png" x="111" y="50" width="235" height="421" />
+                    </g>
+                    <circle class="gesture-contact gesture-contact--left" cx="164" cy="61" r="15" />
+                    <circle class="gesture-contact gesture-contact--right" cx="199" cy="54" r="15" />
+                  </svg>
+                </div>
+                <div class="help-card__copy">
+                  <h3>Right-click and scroll</h3>
+                  <p>Tap with two fingers for a right-click. Slide two fingers together to scroll up or down.</p>
+                </div>
+              </article>
+
+              <article class="help-card" data-help-card="3" aria-hidden="true">
+                <div class="gesture-stage gesture-stage--install" aria-hidden="true">
+                  <svg class="gesture-svg" viewBox="0 0 320 184" role="img">
+                    <rect class="gesture-phone" x="111" y="16" width="98" height="152" rx="22" />
+                    <path class="gesture-phone__screen" d="M126 38h68v93h-68z" />
+                    <path class="gesture-install-icon" d="M160 59v40m-15-15 15 15 15-15M142 112h36" />
+                    <g class="gesture-hand gesture-hand--install">
+                      <image href="/gestures/one-finger.png" x="157" y="124" width="107" height="182" />
+                    </g>
+                    <circle class="gesture-contact gesture-contact--install" cx="187" cy="130" r="16" />
+                  </svg>
+                </div>
+                <div class="help-card__copy help-card__copy--install">
+                  <h3>Keep the remote one tap away</h3>
+                  <p id="help-install-summary">Add this remote to your Home Screen for a full-screen app experience.</p>
+                  <div class="install-platforms" role="group" aria-label="Phone type">
+                    <button type="button" data-help-platform="ios" aria-pressed="false">iPhone</button>
+                    <button type="button" data-help-platform="android" aria-pressed="false">Android</button>
+                  </div>
+                  <ol class="install-steps" data-install-panel="ios" hidden>
+                    <li>Open this page in Safari.</li>
+                    <li>Tap the Share button.</li>
+                    <li>Choose <strong>Add to Home Screen</strong>, then Add.</li>
+                  </ol>
+                  <ol class="install-steps" data-install-panel="android" hidden>
+                    <li>Open Chrome's menu.</li>
+                    <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                    <li>Confirm Install.</li>
+                  </ol>
+                  <button class="install-button" id="help-install" type="button" hidden>Install app</button>
+                  <p class="install-status" id="help-install-status" role="status" aria-live="polite"></p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <footer class="help-sheet__footer">
+            <button class="help-nav" id="help-prev" type="button">Back</button>
+            <div class="help-dots" aria-label="Tutorial progress">
+              <button type="button" data-help-dot="0" aria-label="Go to guide 1" aria-current="step"></button>
+              <button type="button" data-help-dot="1" aria-label="Go to guide 2"></button>
+              <button type="button" data-help-dot="2" aria-label="Go to guide 3"></button>
+              <button type="button" data-help-dot="3" aria-label="Go to guide 4"></button>
+            </div>
+            <button class="help-nav help-nav--primary" id="help-next" type="button">Next</button>
+          </footer>
+        </section>
+      </dialog>
+
+      <!-- Secure setup: trust this PC's CA once, then the page moves itself to https -->
+      <dialog class="help-dialog" id="secure-dialog" aria-modal="true" aria-labelledby="secure-title">
+        <section class="help-sheet">
+          <header class="help-sheet__header">
+            <div>
+              <p class="help-sheet__step">One-time setup · about a minute</p>
+              <h2 class="help-sheet__title" id="secure-title">Trust this PC</h2>
+            </div>
+            <button class="help-sheet__close" id="secure-close" type="button" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+            </button>
+          </header>
+          <p class="secure__lead">Removes browser warnings and turns on the air mouse and Add to Home Screen. The certificate was made on your PC and only works on your home network.</p>
+          <ol class="secure__steps" id="secure-steps"></ol>
+          <a class="secure__download" id="secure-download" href="/ca.crt">Download certificate</a>
+          <button class="pair__secure secure__check" id="secure-check" type="button">I've done this</button>
+          <p class="secure__status" id="secure-status" role="status" aria-live="polite"></p>
+        </section>
+      </dialog>
+
+    </main>
+    <script src="/help.js" defer></script>
+    <script src="/controller.js" defer></script>
+    <script>
+      // Register the PWA service worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then((reg) => console.log('[NexiClick] SW registered, scope:', reg.scope))
+            .catch((err) => console.warn('[NexiClick] SW registration failed:', err));
+        });
+      }
+    </script>
+  </body>
+</html>

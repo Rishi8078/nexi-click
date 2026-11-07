@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release
+      - run: cargo build --release
+      - name: Report size
+        shell: pwsh
+        run: "'{0:N0} bytes' -f (Get-Item target/release/nexi-click.exe).Length"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexi-click-windows-x64
+          path: target/release/nexi-click.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release
+      - name: Type-check the Windows backend
+        run: cargo check --release
+        env:
+          RUSTFLAGS: --cfg win_check
